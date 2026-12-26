@@ -246,3 +246,23 @@ export function formatText({ packages, findings }) {
   }
   return lines.join('\n');
 }
+
+// Lock contents are untrusted, so a cell must not break the table, start
+// inline HTML or code, forge a link, or mention a user in a pull request.
+const markdownCell = (value) => clean(value)
+  .replace(/\\/g, '\\\\')
+  .replace(/([|`<@[\]])/g, '\\$1');
+
+export function formatMarkdown({ findings }) {
+  const lines = [
+    '| Severity | Rule | Package | Version | Message |',
+    '| --- | --- | --- | --- | --- |',
+  ];
+  for (const f of findings) {
+    const version = f.oldVersion === null || f.oldVersion === f.newVersion ? f.newVersion : `${f.oldVersion} -> ${f.newVersion}`;
+    const tags = `${f.dev ? ' [dev]' : ''}${f.allowed ? ' [allowed]' : ''}`;
+    const cells = [f.severity.toUpperCase(), f.rule, f.package, version, `${f.message}${tags}`];
+    lines.push(`| ${cells.map(markdownCell).join(' | ')} |`);
+  }
+  return lines.join('\n');
+}

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import {
-  clean, compareLocks, DEFAULT_BIG_VERSION, formatText, LockError, parseLock, RULES, SEVERITIES, shouldFail,
+  clean, compareLocks, DEFAULT_BIG_VERSION, formatMarkdown, formatText, LockError, parseLock, RULES, SEVERITIES, shouldFail,
 } from '../src/index.js';
 
 const HELP = `Usage: composer-lockdiff <old.lock> <new.lock> [options]
@@ -11,6 +11,7 @@ Compare two composer.lock files and flag supply-chain-relevant changes.
 
 Options:
   --json                 print JSON instead of text
+  --markdown             print findings as a Markdown table (cannot be combined with --json)
   --fail-on <severity>   exit 1 at this severity or above: low, medium, high, none (default: low)
   --allow <rule[:pkg]>   accept a finding; repeatable (e.g. --allow new-plugin:symfony/flex)
   --big-version <n>      major version that counts as big for a new package (default: ${DEFAULT_BIG_VERSION})
@@ -40,6 +41,7 @@ function parseCli(argv) {
       allowPositionals: true,
       options: {
         json: { type: 'boolean', default: false },
+        markdown: { type: 'boolean', default: false },
         'fail-on': { type: 'string', default: 'low' },
         allow: { type: 'string', multiple: true, default: [] },
         'big-version': { type: 'string', default: String(DEFAULT_BIG_VERSION) },
@@ -64,6 +66,7 @@ function main(argv) {
     return 0;
   }
   if (positionals.length !== 2) throw new UsageError('expected exactly two lock files: <old.lock> <new.lock>');
+  if (values.json && values.markdown) throw new UsageError('--json and --markdown cannot be combined');
   const failOn = values['fail-on'];
   if (failOn !== 'none' && !SEVERITIES.includes(failOn)) throw new UsageError(`unknown severity for --fail-on: ${failOn}`);
   if (!/^[1-9]\d*$/.test(values['big-version'])) throw new UsageError('--big-version needs a positive whole number');
@@ -82,7 +85,7 @@ function main(argv) {
   const failed = shouldFail(result.findings, failOn);
   process.stdout.write(values.json
     ? `${JSON.stringify({ oldFile, newFile, failOn, failed, ...result }, null, 2)}\n`
-    : `${formatText(result)}\n`);
+    : values.markdown ? `${formatMarkdown(result)}\n` : `${formatText(result)}\n`);
   return failed ? 1 : 0;
 }
 
