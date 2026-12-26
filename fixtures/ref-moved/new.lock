@@ -1,0 +1,12 @@
+{
+  "packages": [
+    {
+      "name": "acme/http",
+      "version": "1.0.0",
+      "source": {
+        "url": "https://example.net/acme/http.git",
+        "reference": "def"
+      }
+    }
+  ]
+}

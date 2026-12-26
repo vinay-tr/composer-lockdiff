@@ -54,6 +54,7 @@ npm test
 | `scripts` | medium, or low for custom script names | a locked package gains or changes a `scripts` entry |
 | `abandoned` | medium | a package becomes abandoned, or arrives already abandoned |
 | `big-version` | medium | a new package's major version is 50 or higher |
+| `ref-moved` | medium | a fixed version changed source or dist reference. Check the tag history before updating. |
 | `license` | low | an existing package's license list changes |
 
 ## Examples
@@ -130,5 +131,5 @@ Checked in December 2026. [NOTES.md](NOTES.md) has the details.
 - **`abandoned` is only as fresh as the lock.** Composer records it when the lock is written.
 - **`big-version` is a rough heuristic.** Calendar versions such as `2026.1.0` trigger it, and a package you already had jumping to 99.0 does not. Tune it with `--big-version`.
 - **`url-repo` knows GitHub, GitLab, Bitbucket and Forgejo dist URLs.** For other dist hosts only a host change is detected. Source URLs are always compared.
-- **Same URL, new commit is not flagged.** A malicious release from the usual repository looks like any other update here.
+- **Same URL, new commit.** `ref-moved` compares nonempty references at unchanged versions except `dev-*` and `*-dev`. A new release from the same repository can still contain unwanted changes.
 - **Comparing against an empty lock flags every package's host**, because every host is new.

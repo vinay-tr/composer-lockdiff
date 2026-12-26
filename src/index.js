@@ -1,7 +1,7 @@
 import { hostOf, repoOf } from './urls.js';
 
 export const SEVERITIES = ['low', 'medium', 'high'];
-export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license'];
+export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license', 'ref-moved'];
 export const DEFAULT_BIG_VERSION = 50;
 
 // `composer-installer` is the deprecated spelling; Composer still loads it as a plugin.
@@ -161,6 +161,25 @@ function checkBigVersion(before, after, threshold) {
   }];
 }
 
+function checkReferences(before, after) {
+  if (!before || before.version !== after.version || /^dev-|-dev$/i.test(after.version)) return [];
+  const findings = [];
+  for (const field of ['source', 'dist']) {
+    const from = before[field]?.reference;
+    const to = after[field]?.reference;
+    if (typeof from !== 'string' || typeof to !== 'string' || !from || !to || from === to) continue;
+    findings.push({
+      rule: 'ref-moved',
+      severity: 'medium',
+      message: `${field} reference changed at ${after.version}: ${from} -> ${to}`,
+      field,
+      from,
+      to,
+    });
+  }
+  return findings;
+}
+
 function checkLicense(before, after) {
   if (!before) return [];
   const from = licensesOf(before);
@@ -195,6 +214,7 @@ export function compareLocks(oldLock, newLock, { bigVersion = DEFAULT_BIG_VERSIO
       ...checkAbandoned(before, after),
       ...checkBigVersion(before, after, bigVersion),
       ...checkLicense(before, after),
+      ...checkReferences(before, after),
     ];
     for (const { rule, severity, message, ...rest } of found) {
       findings.push({

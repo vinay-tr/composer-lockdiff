@@ -18,6 +18,17 @@ const rules = (findings) => findings.map((f) => f.rule);
 const source = (url) => ({ source: { type: 'git', url, reference: REF } });
 const dist = (url, extra = {}) => ({ dist: { type: 'zip', url, reference: REF, ...extra } });
 
+test('a changed reference at an unchanged tag excludes branch versions', () => {
+  for (const field of ['source', 'dist']) {
+    const moved = { [field]: { ...pkg()[field], reference: 'new' } };
+    assert.deepEqual(rules(diff([pkg()], [pkg(moved)])), ['ref-moved']);
+    for (const version of ['dev-main', '2.x-dev']) {
+      assert.deepEqual(diff([pkg({ version })], [pkg({ ...moved, version })]), []);
+    }
+    assert.deepEqual(diff([pkg()], [pkg({ ...moved, version: '1.0.1' })]), []);
+  }
+});
+
 test('identical locks have no findings', () => {
   assert.deepEqual(diff([pkg()], [pkg()]), []);
 });
