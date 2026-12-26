@@ -10,6 +10,7 @@ const pair = (name) => [`fixtures/${name}/old.lock`, `fixtures/${name}/new.lock`
 
 // Fixture directory -> exact findings, as "severity rule package".
 const EXPECTED = {
+  'dist-source-mismatch': ['medium dist-source-mismatch acme/http'],
   'clean-update': [],
   'new-plugin': ['high new-plugin acme/installer'],
   scripts: ['medium scripts acme/http', 'low scripts acme/http'],

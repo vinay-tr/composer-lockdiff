@@ -1,7 +1,7 @@
 import { hostOf, repoOf } from './urls.js';
 
 export const SEVERITIES = ['low', 'medium', 'high'];
-export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license'];
+export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license', 'dist-source-mismatch'];
 export const DEFAULT_BIG_VERSION = 50;
 
 // `composer-installer` is the deprecated spelling; Composer still loads it as a plugin.
@@ -93,6 +93,20 @@ function checkScripts(before, after) {
     });
   }
   return findings;
+}
+
+function checkDistSource(before, after) {
+  if (before || typeof after.source?.url !== 'string' || typeof after.dist?.url !== 'string') return [];
+  const from = repoOf(after.source.url, 'source');
+  const to = repoOf(after.dist.url, 'dist');
+  if (!from || !to || from === to) return [];
+  return [{
+    rule: 'dist-source-mismatch',
+    severity: 'medium',
+    message: `new package source repository ${from} differs from dist repository ${to}`,
+    from,
+    to,
+  }];
 }
 
 function checkUrls(before, after, knownHosts) {
@@ -192,6 +206,7 @@ export function compareLocks(oldLock, newLock, { bigVersion = DEFAULT_BIG_VERSIO
       ...checkPlugin(before, after),
       ...checkScripts(before, after),
       ...checkUrls(before, after, knownHosts),
+      ...checkDistSource(before, after),
       ...checkAbandoned(before, after),
       ...checkBigVersion(before, after, bigVersion),
       ...checkLicense(before, after),

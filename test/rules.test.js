@@ -18,6 +18,16 @@ const rules = (findings) => findings.map((f) => f.rule);
 const source = (url) => ({ source: { type: 'git', url, reference: REF } });
 const dist = (url, extra = {}) => ({ dist: { type: 'zip', url, reference: REF, ...extra } });
 
+test('new packages compare known dist and source repositories', () => {
+  const base = pkg({ name: 'acme/base' });
+  const check = (url) => rules(diff([base], [base, pkg(dist(url))]));
+  assert.deepEqual(check('https://api.github.com/repos/acme/http/zipball/abc'), []);
+  assert.deepEqual(check('https://api.github.com/repos/other/http/zipball/abc'), ['dist-source-mismatch']);
+  assert.deepEqual(check('https://api.github.com/download/abc'), []);
+  const existing = pkg(dist('https://api.github.com/repos/other/http/zipball/abc'));
+  assert.deepEqual(diff([existing], [existing]), []);
+});
+
 test('identical locks have no findings', () => {
   assert.deepEqual(diff([pkg()], [pkg()]), []);
 });

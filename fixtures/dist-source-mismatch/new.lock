@@ -1,0 +1,23 @@
+{
+  "packages": [
+    {
+      "name": "acme/base",
+      "version": "1.0.0",
+      "source": {
+        "url": "https://example.net/acme/http.git",
+        "reference": "abc"
+      }
+    },
+    {
+      "name": "acme/http",
+      "version": "1.0.0",
+      "source": {
+        "url": "https://example.net/acme/http.git",
+        "reference": "abc"
+      },
+      "dist": {
+        "url": "https://example.net/other/http/archive/abc.zip"
+      }
+    }
+  ]
+}
