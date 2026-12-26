@@ -1,7 +1,7 @@
 import { hostOf, repoOf } from './urls.js';
 
 export const SEVERITIES = ['low', 'medium', 'high'];
-export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license'];
+export const RULES = ['new-plugin', 'scripts', 'autoload-files', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license'];
 export const DEFAULT_BIG_VERSION = 50;
 
 // `composer-installer` is the deprecated spelling; Composer still loads it as a plugin.
@@ -75,6 +75,21 @@ function checkPlugin(before, after) {
       : `new Composer plugin (type "${after.type}"); plugins run code inside Composer`,
     from: before ? before.type ?? 'library' : null,
     to: after.type,
+  }];
+}
+
+function checkAutoloadFiles(before, after) {
+  if (!before) return [];
+  const files = (pkg) => Array.isArray(pkg.autoload?.files) ? pkg.autoload.files : [];
+  const previous = new Set(files(before));
+  const added = [...new Set(files(after))].filter((path) => typeof path === 'string' && !previous.has(path));
+  if (!added.length) return [];
+  return [{
+    rule: 'autoload-files',
+    severity: 'low',
+    message: `new autoload.files entries: ${added.join(', ')}`,
+    from: null,
+    to: added,
   }];
 }
 
@@ -191,6 +206,7 @@ export function compareLocks(oldLock, newLock, { bigVersion = DEFAULT_BIG_VERSIO
     const found = [
       ...checkPlugin(before, after),
       ...checkScripts(before, after),
+      ...checkAutoloadFiles(before, after),
       ...checkUrls(before, after, knownHosts),
       ...checkAbandoned(before, after),
       ...checkBigVersion(before, after, bigVersion),

@@ -51,6 +51,7 @@ npm test
 | `new-plugin` | high | a plugin package is added, or an existing package becomes one |
 | `url-host` | high | a `dist` or `source` URL (or mirror) moves to another host, or a new package uses a host the old lock never used |
 | `url-repo` | medium | the host is the same but the repository is different, e.g. `acme/http` -> `someone/http` on GitHub |
+| `autoload-files` | low | an existing package adds paths to [autoload.files](https://getcomposer.org/doc/04-schema.md#files). Review the new files for unexpected initialization code |
 | `scripts` | medium, or low for custom script names | a locked package gains or changes a `scripts` entry |
 | `abandoned` | medium | a package becomes abandoned, or arrives already abandoned |
 | `big-version` | medium | a new package's major version is 50 or higher |

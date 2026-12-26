@@ -111,6 +111,18 @@ test('big-version: threshold applies to new packages only', () => {
   assert.deepEqual(diff([pkg()], [pkg({ version: '99.0.0' })]), []);
 });
 
+test('autoload-files: only new paths in an existing package', () => {
+  const files = (...paths) => pkg({ autoload: { files: paths } });
+  const old = files('a.php', 'b.php');
+  assert.deepEqual(diff([old], [files('b.php', 'a.php')]), []);
+  assert.deepEqual(diff([old], [files('b.php')]), []);
+  assert.deepEqual(diff([], [old]).filter((f) => f.rule === 'autoload-files'), []);
+  const added = diff([old], [files('a.php', 'c.php', 'c.php')]);
+  assert.deepEqual(rules(added), ['autoload-files']);
+  assert.deepEqual(added[0].to, ['c.php']);
+  assert.deepEqual(rules(diff([pkg()], [files('init.php')])), ['autoload-files']);
+});
+
 test('license: order and string form do not matter, removal does', () => {
   assert.deepEqual(diff([pkg({ license: ['MIT', 'GPL-2.0-only'] })], [pkg({ license: ['GPL-2.0-only', 'MIT'] })]), []);
   assert.deepEqual(diff([pkg({ license: 'MIT' })], [pkg()]), []);
