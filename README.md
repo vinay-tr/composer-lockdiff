@@ -93,15 +93,16 @@ findings: 0 high, 4 medium, 0 low
 
 A finding is a question for the reviewer, not a verdict. Here it is "did phpdotenv really move?"
 
-**Accept a finding, choose what fails, get JSON:**
+**Accept a finding, choose what fails, get JSON or Markdown:**
 
 ```sh
 node bin/composer-lockdiff.js old.lock new.lock --allow url-repo:vlucas/phpdotenv --allow abandoned
 node bin/composer-lockdiff.js old.lock new.lock --fail-on high
 node bin/composer-lockdiff.js old.lock new.lock --json
+node bin/composer-lockdiff.js old.lock new.lock --markdown
 ```
 
-Allowed findings are still printed, marked `[allowed]`. JSON findings have `rule`, `severity`, `package`, `oldVersion`, `newVersion`, `dev`, `allowed`, `message`, `from` and `to`; URL findings add `field`.
+Allowed findings are still printed, marked `[allowed]`. `--markdown` prints the findings as one table with severity, rule, package, version and message, ready to paste into a pull request comment; it cannot be combined with `--json`. JSON findings have `rule`, `severity`, `package`, `oldVersion`, `newVersion`, `dev`, `allowed`, `message`, `from` and `to`; URL findings add `field`.
 
 | Exit code | Meaning |
 | --- | --- |

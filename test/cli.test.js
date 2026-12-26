@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { formatMarkdown } from '../src/index.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, ['bin/composer-lockdiff.js', ...args], { cwd: root, encoding: 'utf8' });
@@ -50,6 +51,34 @@ test('text output names the finding and counts it', () => {
   assert.match(stdout, /^findings: 1 high, 0 medium, 0 low$/m);
 });
 
+test('--markdown prints one table row per finding', () => {
+  const { status, stdout } = run(...pair('combined'), '--markdown');
+  assert.equal(status, 1);
+  const lines = stdout.trimEnd().split('\n');
+  assert.equal(lines[0], '| Severity | Rule | Package | Version | Message |');
+  assert.equal(lines[1], '| --- | --- | --- | --- | --- |');
+  assert.equal(lines.length, 2 + EXPECTED.combined.length);
+  assert.match(lines[2], /^\| HIGH \| url-host \| acme\/http \| 2\.4\.0 \| dist host changed: /);
+});
+
+test('--markdown with no findings prints just the table header', () => {
+  const { status, stdout } = run(...pair('clean-update'), '--markdown');
+  assert.equal(status, 0);
+  assert.equal(stdout, '| Severity | Rule | Package | Version | Message |\n| --- | --- | --- | --- | --- |\n');
+});
+
+test('formatMarkdown escapes untrusted cell values', () => {
+  const table = formatMarkdown({
+    findings: [{
+      severity: 'high', rule: 'new-plugin', package: 'acme/a|b`c<d@e',
+      oldVersion: null, newVersion: '1.0.0', dev: false, allowed: false,
+      message: 'pipe | and @mention',
+    }],
+  });
+  assert.match(table, /acme\/a\\\|b\\`c\\<d\\@e/);
+  assert.match(table, /pipe \\\| and \\@mention/);
+});
+
 test('--fail-on sets the exit code without hiding findings', () => {
   const { status, stdout } = run(...pair('license'), '--fail-on', 'medium');
   assert.equal(status, 0);
@@ -72,6 +101,7 @@ test('bad usage and unreadable input exit 2, never 0 or 1', () => {
     [],
     ['one.lock'],
     [...pair('license'), '--nope'],
+    [...pair('license'), '--json', '--markdown'],
     [...pair('license'), '--fail-on', 'critical'],
     [...pair('license'), '--allow', 'new-plugins'],
     [...pair('license'), '--allow', 'new-plugin:'],
@@ -90,5 +120,6 @@ test('bad usage and unreadable input exit 2, never 0 or 1', () => {
 
 test('--help and --version', () => {
   assert.match(run('--help').stdout, /^Usage: composer-lockdiff/);
+  assert.match(run('--help').stdout, /--markdown/);
   assert.match(run('--version').stdout, /^\d+\.\d+\.\d+\n$/);
 });
