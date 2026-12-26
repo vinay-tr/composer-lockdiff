@@ -1,0 +1,6 @@
+{
+    "packages": [
+        { "name": "acme/tool", "version": "1.0.0" }
+    ],
+    "packages-dev": []
+}
