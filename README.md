@@ -55,6 +55,7 @@ npm test
 | `abandoned` | medium | a package becomes abandoned, or arrives already abandoned |
 | `big-version` | medium | a new package's major version is 50 or higher |
 | `license` | low | an existing package's license list changes |
+| `dev-to-prod` | low | a package moves from `packages-dev` to `packages`, even at the same version. Check whether the application needs it in production. |
 
 ## Examples
 

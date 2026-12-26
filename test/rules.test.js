@@ -122,6 +122,19 @@ test('packages match across case and across packages/packages-dev', () => {
   assert.deepEqual(compareLocks(lock([], [pkg()]), lock([pkg()])).packages, { added: 0, removed: 0, changed: 0 });
 });
 
+test('dev-to-prod only reports moves into packages', () => {
+  const dev = lock([], [pkg()]);
+  const prod = lock([pkg()]);
+  const { findings } = compareLocks(dev, prod);
+  assert.deepEqual(rules(findings), ['dev-to-prod']);
+  assert.equal(findings[0].dev, false);
+  assert.equal(findings[0].from, 'packages-dev');
+  assert.equal(findings[0].to, 'packages');
+  assert.deepEqual(compareLocks(prod, dev).findings, []);
+  assert.deepEqual(compareLocks(dev, dev).findings, []);
+  assert.ok(!rules(compareLocks(lock([]), prod).findings).includes('dev-to-prod'));
+});
+
 test('allow accepts one package or a whole rule, and shouldFail honours it', () => {
   const run = (allow) => diff([pkg()], [pkg({ type: 'composer-plugin' })], { allow });
   assert.equal(shouldFail(run([]), 'high'), true);

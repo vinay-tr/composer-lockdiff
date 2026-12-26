@@ -18,6 +18,7 @@ const EXPECTED = {
   abandoned: ['medium abandoned acme/http', 'medium abandoned acme/log'],
   'big-version': ['medium big-version acme/internal-billing'],
   license: ['low license acme/http'],
+  'dev-to-prod': ['low dev-to-prod acme/tool'],
   combined: [
     'high url-host acme/http',
     'high new-plugin acme/installer',

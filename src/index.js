@@ -1,7 +1,7 @@
 import { hostOf, repoOf } from './urls.js';
 
 export const SEVERITIES = ['low', 'medium', 'high'];
-export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license'];
+export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license', 'dev-to-prod'];
 export const DEFAULT_BIG_VERSION = 50;
 
 // `composer-installer` is the deprecated spelling; Composer still loads it as a plugin.
@@ -161,6 +161,17 @@ function checkBigVersion(before, after, threshold) {
   }];
 }
 
+function checkDevToProd(wasDev, isDev) {
+  if (!wasDev || isDev) return [];
+  return [{
+    rule: 'dev-to-prod',
+    severity: 'low',
+    message: 'moved from packages-dev to packages',
+    from: 'packages-dev',
+    to: 'packages',
+  }];
+}
+
 function checkLicense(before, after) {
   if (!before) return [];
   const from = licensesOf(before);
@@ -184,7 +195,8 @@ export function compareLocks(oldLock, newLock, { bigVersion = DEFAULT_BIG_VERSIO
   const packages = { added: 0, removed: 0, changed: 0 };
   const findings = [];
   for (const [key, { pkg: after, dev }] of newLock) {
-    const before = oldLock.get(key)?.pkg;
+    const previous = oldLock.get(key);
+    const before = previous?.pkg;
     if (!before) packages.added += 1;
     else if (before.version !== after.version) packages.changed += 1;
 
@@ -195,6 +207,7 @@ export function compareLocks(oldLock, newLock, { bigVersion = DEFAULT_BIG_VERSIO
       ...checkAbandoned(before, after),
       ...checkBigVersion(before, after, bigVersion),
       ...checkLicense(before, after),
+      ...checkDevToProd(previous?.dev, dev),
     ];
     for (const { rule, severity, message, ...rest } of found) {
       findings.push({
