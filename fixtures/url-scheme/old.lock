@@ -1,0 +1,44 @@
+{
+    "_readme": [
+        "Synthetic fixture for composer-lockdiff. Not installable."
+    ],
+    "content-hash": "d834ac96e022949a804060a4b032d8ac",
+    "packages": [
+        {
+            "name": "acme/http",
+            "version": "2.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/acme/http.git",
+                "reference": "7852504800e8a052b870c00c20e03c1e90480868"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://example.net/acme/http-2.4.0.zip",
+                "reference": "7852504800e8a052b870c00c20e03c1e90480868",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2"
+            },
+            "type": "library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Synthetic fixture package",
+            "time": "2026-01-15T10:00:00+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": true,
+    "prefer-lowest": false,
+    "platform": {
+        "php": ">=8.2"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.6.0"
+}

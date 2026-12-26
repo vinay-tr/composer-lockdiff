@@ -75,6 +75,38 @@ test('url-host: moving from a path repository to a remote host', () => {
   assert.deepEqual([finding.rule, finding.from], ['url-host', '(local path)']);
 });
 
+test('url-scheme: https to http on the same host is high, other scheme changes are not', () => {
+  const [onDist] = diff(
+    [pkg(dist('https://example.net/acme/http.zip'))],
+    [pkg(dist('http://example.net/acme/http.zip'))],
+  );
+  assert.deepEqual(
+    [onDist.rule, onDist.severity, onDist.field, onDist.from, onDist.to],
+    ['url-scheme', 'high', 'dist', 'https', 'http'],
+  );
+  const [onSource] = diff(
+    [pkg(source('https://example.net/acme/http.git'))],
+    [pkg(source('http://example.net/acme/http.git'))],
+  );
+  assert.deepEqual([onSource.rule, onSource.field], ['url-scheme', 'source']);
+  assert.deepEqual(diff(
+    [pkg(source('http://example.net/acme/http.git'))],
+    [pkg(source('https://example.net/acme/http.git'))],
+  ), []);
+  assert.deepEqual(diff(
+    [pkg(source('https://example.net/acme/http.git'))],
+    [pkg(source('ssh://git@example.net/acme/http.git'))],
+  ), []);
+  assert.deepEqual(diff(
+    [pkg(source('https://example.net/acme/http.git'))],
+    [pkg(source('git://example.net/acme/http.git'))],
+  ), []);
+  assert.deepEqual(rules(diff(
+    [pkg(dist('https://example.net/acme/http.zip'))],
+    [pkg(dist('http://other.example.net/acme/http.zip'))],
+  )), ['url-host']);
+});
+
 test('url-repo: owner change on the same host, per known dist shape', () => {
   const shapes = [
     (o) => `https://api.github.com/repos/${o}/http/zipball/${REF}`,

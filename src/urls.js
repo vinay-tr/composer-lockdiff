@@ -29,6 +29,11 @@ export function hostOf(url) {
   return split(url).host;
 }
 
+export function schemeOf(url) {
+  if (!HAS_SCHEME.test(url)) return null;
+  return url.slice(0, url.indexOf('://')).toLowerCase();
+}
+
 // Dist URLs embed a commit or version, so the repository has to be extracted.
 // Shapes from Composer's GitHub, GitLab, Bitbucket and Forgejo drivers, plus
 // GitHub's own archive and release download URLs.

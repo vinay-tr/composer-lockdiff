@@ -50,6 +50,7 @@ npm test
 | --- | --- | --- |
 | `new-plugin` | high | a plugin package is added, or an existing package becomes one |
 | `url-host` | high | a `dist` or `source` URL (or mirror) moves to another host, or a new package uses a host the old lock never used |
+| `url-scheme` | high | an existing package's `dist` or `source` URL goes from https to http on the same host |
 | `url-repo` | medium | the host is the same but the repository is different, e.g. `acme/http` -> `someone/http` on GitHub |
 | `scripts` | medium, or low for custom script names | a locked package gains or changes a `scripts` entry |
 | `abandoned` | medium | a package becomes abandoned, or arrives already abandoned |

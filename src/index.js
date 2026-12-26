@@ -1,7 +1,7 @@
-import { hostOf, repoOf } from './urls.js';
+import { hostOf, repoOf, schemeOf } from './urls.js';
 
 export const SEVERITIES = ['low', 'medium', 'high'];
-export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-repo', 'abandoned', 'big-version', 'license'];
+export const RULES = ['new-plugin', 'scripts', 'url-host', 'url-scheme', 'url-repo', 'abandoned', 'big-version', 'license'];
 export const DEFAULT_BIG_VERSION = 50;
 
 // `composer-installer` is the deprecated spelling; Composer still loads it as a plugin.
@@ -119,6 +119,16 @@ function checkUrls(before, after, knownHosts) {
     const oldUrl = before?.[field]?.url;
     const newUrl = after[field]?.url;
     if (typeof oldUrl !== 'string' || typeof newUrl !== 'string') continue;
+    if (schemeOf(oldUrl) === 'https' && schemeOf(newUrl) === 'http' && hostOf(oldUrl) === hostOf(newUrl)) {
+      findings.push({
+        rule: 'url-scheme',
+        severity: 'high',
+        message: `${field} URL downgraded from https to http on ${hostOf(newUrl)}`,
+        field,
+        from: 'https',
+        to: 'http',
+      });
+    }
     const from = repoOf(oldUrl, field);
     const to = repoOf(newUrl, field);
     if (from && to && from !== to) {

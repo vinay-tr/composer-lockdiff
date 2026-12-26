@@ -14,6 +14,7 @@ const EXPECTED = {
   'new-plugin': ['high new-plugin acme/installer'],
   scripts: ['medium scripts acme/http', 'low scripts acme/http'],
   'url-host': ['high url-host acme/http'],
+  'url-scheme': ['high url-scheme acme/http'],
   'url-repo': ['medium url-repo acme/http', 'medium url-repo acme/http'],
   abandoned: ['medium abandoned acme/http', 'medium abandoned acme/log'],
   'big-version': ['medium big-version acme/internal-billing'],
