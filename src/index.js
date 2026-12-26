@@ -149,14 +149,18 @@ function checkAbandoned(before, after) {
 }
 
 function checkBigVersion(before, after, threshold) {
-  if (before) return [];
   const major = /^v?(\d+)/i.exec(after.version);
   if (!major || Number(major[1]) < threshold) return [];
+  if (before) {
+    const old = /^v?(\d+)/i.exec(before.version);
+    if (!old || Number(old[1]) >= threshold) return [];
+  }
+  const change = before ? `version jumped from ${before.version} to` : 'new package starts at';
   return [{
     rule: 'big-version',
     severity: 'medium',
-    message: `new package starts at ${after.version} (major >= ${threshold}); very high versions are used in dependency confusion`,
-    from: null,
+    message: `${change} ${after.version} (major >= ${threshold}); very high versions are used in dependency confusion`,
+    from: before?.version ?? null,
     to: after.version,
   }];
 }

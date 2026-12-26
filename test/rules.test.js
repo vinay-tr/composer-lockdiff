@@ -101,14 +101,20 @@ test('abandoned: true, replacement string, already abandoned, falsy', () => {
   assert.deepEqual(diff([pkg()], [pkg({ abandoned: false })]), []);
 });
 
-test('big-version: threshold applies to new packages only', () => {
+test('big-version: threshold applies to new packages and upward crossings', () => {
   const added = (version, options) => rules(diff([pkg()], [pkg(), pkg({ name: 'acme/two', version })], options));
   assert.deepEqual(added('50.0.0'), ['big-version']);
   assert.deepEqual(added('v99.1'), ['big-version']);
   assert.deepEqual(added('49.9.9'), []);
   assert.deepEqual(added('dev-main'), []);
   assert.deepEqual(added('50.0.0', { bigVersion: 100 }), []);
-  assert.deepEqual(diff([pkg()], [pkg({ version: '99.0.0' })]), []);
+  const upgrade = (from, to, options) => diff([pkg({ version: from })], [pkg({ version: to })], options);
+  const jump = upgrade('1.4.0', '99.0.0');
+  assert.deepEqual(rules(jump), ['big-version']);
+  assert.equal(jump[0].from, '1.4.0');
+  assert.deepEqual(upgrade('98.0.0', '99.0.0'), []);
+  assert.deepEqual(upgrade('dev-main', '99.0.0'), []);
+  assert.deepEqual(rules(upgrade('v2.0', 'v3.0', { bigVersion: 3 })), ['big-version']);
 });
 
 test('license: order and string form do not matter, removal does', () => {

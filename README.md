@@ -53,7 +53,7 @@ npm test
 | `url-repo` | medium | the host is the same but the repository is different, e.g. `acme/http` -> `someone/http` on GitHub |
 | `scripts` | medium, or low for custom script names | a locked package gains or changes a `scripts` entry |
 | `abandoned` | medium | a package becomes abandoned, or arrives already abandoned |
-| `big-version` | medium | a new package's major version is 50 or higher |
+| `big-version` | medium | a new package starts at major 50 or higher, or an existing package crosses that threshold from below |
 | `license` | low | an existing package's license list changes |
 
 ## Examples
@@ -128,7 +128,7 @@ Checked in December 2026. [NOTES.md](NOTES.md) has the details.
 - **Dependency scripts are not executed by Composer.** [Only the root `composer.json` scripts run](https://getcomposer.org/doc/articles/scripts.md). The `scripts` rule reports an unusual lock entry, not code that will run. Your own hooks live in `composer.json`, which this tool does not read, so review that file too.
 - **A new plugin does not always run.** Since Composer 2.2, [`allow-plugins`](https://getcomposer.org/doc/06-config.md#allow-plugins) decides that. Check it when `new-plugin` fires.
 - **`abandoned` is only as fresh as the lock.** Composer records it when the lock is written.
-- **`big-version` is a rough heuristic.** Calendar versions such as `2026.1.0` trigger it, and a package you already had jumping to 99.0 does not. Tune it with `--big-version`.
+- **`big-version` is a rough heuristic.** Calendar versions such as `2026.1.0` trigger it, but upgrades already above the threshold do not. A previous version like `dev-main` has no numeric major, so a crossing cannot be established. Tune it with `--big-version`.
 - **`url-repo` knows GitHub, GitLab, Bitbucket and Forgejo dist URLs.** For other dist hosts only a host change is detected. Source URLs are always compared.
 - **Same URL, new commit is not flagged.** A malicious release from the usual repository looks like any other update here.
 - **Comparing against an empty lock flags every package's host**, because every host is new.
